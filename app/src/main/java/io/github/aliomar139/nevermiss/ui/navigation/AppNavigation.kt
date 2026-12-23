@@ -42,7 +42,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aliomar139.nevermiss.R
 import io.github.aliomar139.nevermiss.ui.MainViewModel
 import io.github.aliomar139.nevermiss.ui.components.NeverMissMark
@@ -67,8 +66,7 @@ private enum class Destination(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppNavigation(viewModel: MainViewModel, modifier: Modifier = Modifier) {
-    val isSetupCompleted by viewModel.isSetupCompleted.collectAsStateWithLifecycle()
+fun AppNavigation(viewModel: MainViewModel, isSetupCompleted: Boolean, modifier: Modifier = Modifier) {
     var showSetup by rememberSaveable { mutableStateOf(false) }
     var selectedIndex by rememberSaveable { mutableIntStateOf(Destination.History.ordinal) }
 

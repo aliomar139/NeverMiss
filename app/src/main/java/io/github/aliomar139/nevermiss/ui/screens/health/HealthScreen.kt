@@ -11,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,6 +78,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HealthScreen(
     viewModel: MainViewModel,
@@ -113,12 +116,13 @@ fun HealthScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.lg)
                 ) {
                     // Header Row: SYSTEM HEALTH + READY Pill Badge + Refresh button
-                    Row(
+                    // Wraps instead of squeezing the button out at large text sizes.
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column {
+                        Column(Modifier.align(Alignment.CenterVertically)) {
                             Text(
                                 text = "Notification listener",
                                 style = MaterialTheme.typography.labelSmall,
@@ -473,7 +477,7 @@ fun HealthScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No recording gaps detected. Capture coverage is 100%.",
+                            text = "No gaps found. Android can still hide or drop some notifications.",
                             style = MaterialTheme.typography.bodySmall,
                             color = SuccessGreen,
                             fontWeight = FontWeight.Medium

@@ -1,5 +1,6 @@
 package io.github.aliomar139.nevermiss.service
 
+import android.app.ActivityManager
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
@@ -33,9 +34,12 @@ class NotificationRecorderService : NotificationListenerService() {
     private lateinit var processor: NotificationProcessor
     private lateinit var repository: NotificationRepository
     private lateinit var preferences: PreferencesRepository
+    private var lastAliveWrite = 0L
 
     companion object {
         private const val TAG = "NotifRecorderService"
+        private const val MIN_GAP_MS = 5_000L
+        private const val ALIVE_WRITE_INTERVAL_MS = 60_000L
         private val _isServiceConnected = MutableStateFlow(false)
         val isServiceConnected: StateFlow<Boolean> = _isServiceConnected.asStateFlow()
 
@@ -77,14 +81,13 @@ class NotificationRecorderService : NotificationListenerService() {
         events.trySend {
             preferences.startCaptureIfNeeded(connectedAt)
             repository.cleanExpired()
-            val lastDisconnect = preferences.lastDisconnectTimestampFlow.first()
-            if (lastDisconnect != null) {
-                if (connectedAt - lastDisconnect >= 5000L) {
-                    repository.recordGap(lastDisconnect, connectedAt)
-                }
-                preferences.setLastDisconnectTimestamp(null)
+            val stoppedAt = preferences.lastSession().stoppedAt(connectedAt, lastProcessExit())
+            if (stoppedAt != null && connectedAt - stoppedAt >= MIN_GAP_MS) {
+                repository.recordGap(stoppedAt, connectedAt)
             }
-            for (notification in active.sortedBy { it.postTime }) capture(notification)
+            preferences.markListening(connectedAt)
+            lastAliveWrite = connectedAt
+            for (notification in active.sortedBy { it.postTime }) capture(notification, alreadyShowing = true)
         }
         Log.d(TAG, "Notification listener connected")
     }
@@ -106,12 +109,29 @@ class NotificationRecorderService : NotificationListenerService() {
         if (sbn != null) events.trySend { processor.onNotificationRemoved(sbn) }
     }
 
-    private suspend fun capture(sbn: StatusBarNotification) {
+    /** Android 11+ keeps the time of the last process death, including kills that skip onDestroy. */
+    private fun lastProcessExit(): Long? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return runCatching {
+            getSystemService(ActivityManager::class.java)
+                ?.getHistoricalProcessExitReasons(null, 0, 1)?.firstOrNull()?.timestamp
+        }.getOrNull()
+    }
+
+    private suspend fun noteAlive() {
+        val now = System.currentTimeMillis()
+        if (now - lastAliveWrite < ALIVE_WRITE_INTERVAL_MS) return
+        lastAliveWrite = now
+        preferences.markAlive(now)
+    }
+
+    private suspend fun capture(sbn: StatusBarNotification, alreadyShowing: Boolean = false) {
         database.captureLock.withLock {
             val recordAfter = preferences.recordAfterFlow.first() ?: return
             val parsed = processor.parseStatusBarNotification(sbn) ?: return
-            processor.processNotification(parsed, recordAfter)
+            processor.processNotification(parsed, recordAfter, alreadyShowing)
         }
+        noteAlive()
     }
 
     override fun onDestroy() {

@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.util.Log
 import io.github.aliomar139.nevermiss.data.local.AppDatabase
+import io.github.aliomar139.nevermiss.data.repository.PreferencesRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,9 @@ class ExpiredHistoryJob : JobService() {
         cleanup = CoroutineScope(Dispatchers.Main.immediate).launch(Dispatchers.IO) {
             val retry = try {
                 val now = System.currentTimeMillis()
+                if (NotificationRecorderService.isServiceConnected.value) {
+                    PreferencesRepository(applicationContext).markAlive(now)
+                }
                 AppDatabase.getInstance(applicationContext).notificationDao().deleteExpired(now)
                 File(cacheDir, "exports").listFiles()?.forEach { file ->
                     if (file.lastModified() < now - 86_400_000L) file.delete()

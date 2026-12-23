@@ -11,7 +11,7 @@ android {
 
   defaultConfig {
     applicationId = "io.github.aliomar139.nevermiss"
-    minSdk = 24
+    minSdk = 26
     targetSdk = 36
     versionCode = 4
     versionName = "1.3"
@@ -68,7 +68,6 @@ dependencies {
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.lifecycle.viewmodel.compose)
-  implementation(libs.androidx.navigation.compose)
   implementation(libs.androidx.room.ktx)
   implementation(libs.androidx.room.runtime)
   implementation(libs.kotlinx.coroutines.android)

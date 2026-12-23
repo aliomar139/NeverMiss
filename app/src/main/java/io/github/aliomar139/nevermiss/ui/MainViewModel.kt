@@ -104,8 +104,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val isServiceConnected: StateFlow<Boolean> = NotificationRecorderService.isServiceConnected
 
-    val themeMode: StateFlow<ThemeMode> = preferencesRepository.themeModeFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThemeMode.LIGHT)
+    // Null until the saved value is read, so the first frame never shows the wrong theme or screen.
+    val themeMode: StateFlow<ThemeMode?> = preferencesRepository.themeModeFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val defaultPolicy: StateFlow<RecordingPolicy> = preferencesRepository.defaultPolicyFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RecordingPolicy.TEMPORARY)
@@ -127,8 +128,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val defaultRetentionHours: StateFlow<Long> = preferencesRepository.defaultRetentionHoursFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 168L)
 
-    val isSetupCompleted: StateFlow<Boolean> = preferencesRepository.isSetupCompletedFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val isSetupCompleted: StateFlow<Boolean?> = preferencesRepository.isSetupCompletedFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val allAppPolicies: StateFlow<List<AppPolicy>> = repository.allAppPolicies
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

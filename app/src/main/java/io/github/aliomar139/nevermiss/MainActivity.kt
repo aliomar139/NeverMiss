@@ -1,6 +1,8 @@
 package io.github.aliomar139.nevermiss
 
 import android.os.Bundle
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -24,13 +26,29 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
-            NeverMissTheme(themeMode = themeMode) {
+            val setupCompleted by viewModel.isSetupCompleted.collectAsStateWithLifecycle()
+            val theme = themeMode ?: return@setContent
+            val setupDone = setupCompleted ?: return@setContent
+            NeverMissTheme(themeMode = theme) {
                 AppNavigation(
                     viewModel = viewModel,
+                    isSetupCompleted = setupDone,
                     modifier = Modifier.fillMaxSize()
                 )
             }
         }
+        keepSplashUntilSettingsLoad()
+    }
+
+    private fun keepSplashUntilSettingsLoad() {
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (viewModel.themeMode.value == null || viewModel.isSetupCompleted.value == null) return false
+                content.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
     }
 
     override fun onResume() {

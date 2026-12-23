@@ -36,14 +36,14 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel8, sdk = [36])
-class GreetingScreenshotTest {
+class HistoryScreenTest {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun history_in_light_theme() {
         seedHistory(ThemeMode.LIGHT)
-        composeTestRule.onRoot().captureRoboImage(filePath = "src/test/screenshots/greeting.png")
+        composeTestRule.onRoot().captureRoboImage(filePath = "src/test/screenshots/history-light.png")
 
         composeTestRule.onNodeWithTag("toggle_filters").performClick()
         composeTestRule.onNodeWithTag("filter_messaging").assertIsDisplayed()

@@ -9,8 +9,10 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.aliomar139.nevermiss.domain.engine.RecorderSession
 import io.github.aliomar139.nevermiss.domain.model.RecordingPolicy
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 enum class ThemeMode(val title: String) {
@@ -38,6 +40,8 @@ class PreferencesRepository(private val context: Context) {
         val KEY_DEFAULT_RETENTION_HOURS = longPreferencesKey("default_retention_hours")
         val KEY_SETUP_COMPLETED = booleanPreferencesKey("setup_completed")
         val KEY_LAST_DISCONNECT_TIMESTAMP = longPreferencesKey("last_disconnect_timestamp")
+        private val KEY_LISTENING_SINCE = longPreferencesKey("listening_since")
+        private val KEY_LAST_ALIVE = longPreferencesKey("last_alive")
         private val KEY_RECORD_AFTER = longPreferencesKey("record_after")
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         val KEY_FAVORITE_APPS = stringSetPreferencesKey("favorite_apps")
@@ -114,6 +118,28 @@ class PreferencesRepository(private val context: Context) {
                 preferences.remove(KEY_LAST_DISCONNECT_TIMESTAMP)
             }
         }
+    }
+
+    /** Marks the start of a listening session. The mark stays behind if the process is killed. */
+    suspend fun markListening(timestamp: Long) {
+        dataStore.edit { preferences ->
+            preferences[KEY_LISTENING_SINCE] = timestamp
+            preferences[KEY_LAST_ALIVE] = timestamp
+            preferences.remove(KEY_LAST_DISCONNECT_TIMESTAMP)
+        }
+    }
+
+    suspend fun markAlive(timestamp: Long) {
+        dataStore.edit { it[KEY_LAST_ALIVE] = timestamp }
+    }
+
+    suspend fun lastSession(): RecorderSession {
+        val preferences = dataStore.data.first()
+        return RecorderSession(
+            listeningSince = preferences[KEY_LISTENING_SINCE],
+            lastAlive = preferences[KEY_LAST_ALIVE],
+            disconnectedAt = preferences[KEY_LAST_DISCONNECT_TIMESTAMP]
+        )
     }
 
     suspend fun startCaptureIfNeeded(timestamp: Long): Long {

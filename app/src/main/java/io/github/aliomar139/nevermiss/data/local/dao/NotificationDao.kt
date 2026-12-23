@@ -55,6 +55,15 @@ interface NotificationDao {
     """)
     suspend fun hasMatchingAlert(key: String, timestamp: Long, title: String, text: String): Boolean
 
+    @Query("SELECT text FROM notifications WHERE notificationKey = :key AND title = :title AND timestamp >= :since")
+    suspend fun getRecordedTexts(key: String, title: String, since: Long): List<String>
+
+    @Query("""
+        SELECT EXISTS(SELECT 1 FROM notifications
+        WHERE notificationKey = :key AND type = :type AND timestamp >= :since)
+    """)
+    suspend fun hasRecorded(key: String, type: String, since: Long): Boolean
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertNotifications(notifications: List<NotificationEntity>): List<Long>
 

@@ -89,6 +89,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -157,10 +158,10 @@ fun AppsScreen(
     val favoriteApps by viewModel.favoriteApps.collectAsStateWithLifecycle()
     val chatMarks by viewModel.chatMarks.collectAsStateWithLifecycle()
 
-    var searchQuery by remember { mutableStateOf("") }
-    var filterOnlyFavorites by remember { mutableStateOf(false) }
-    var selectedAppPackage by remember { mutableStateOf<String?>(null) }
-    var selectedConversationKey by remember { mutableStateOf<String?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var filterOnlyFavorites by rememberSaveable { mutableStateOf(false) }
+    var selectedAppPackage by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedConversationKey by rememberSaveable { mutableStateOf<String?>(null) }
 
     var appPolicyDialogTarget by remember { mutableStateOf<AppGroupItem?>(null) }
     var chatPolicyDialogTarget by remember { mutableStateOf<ConversationGroupItem?>(null) }
@@ -916,10 +917,10 @@ private fun AppDetailView(
     val exportScope = rememberCoroutineScope()
     BackHandler(onBack = onBack)
 
-    var detailTab by remember { mutableIntStateOf(if (conversations.isNotEmpty()) 1 else 0) } // 0: Notifications, 1: Chats
-    var appSearchQuery by remember { mutableStateOf("") }
-    var importantOnly by remember { mutableStateOf(false) }
-    var isSortNewestFirst by remember { mutableStateOf(true) }
+    var detailTab by rememberSaveable { mutableIntStateOf(if (conversations.isNotEmpty()) 1 else 0) } // 0: Notifications, 1: Chats
+    var appSearchQuery by rememberSaveable { mutableStateOf("") }
+    var importantOnly by rememberSaveable { mutableStateOf(false) }
+    var isSortNewestFirst by rememberSaveable { mutableStateOf(true) }
     var isMultiSelectMode by remember { mutableStateOf(false) }
     val selectedIds = remember { mutableStateListOf<Long>() }
     var showDeleteAllDialog by remember { mutableStateOf(false) }
@@ -937,8 +938,8 @@ private fun AppDetailView(
             it.text.contains(appSearchQuery, ignoreCase = true) ||
             (it.sender?.contains(appSearchQuery, ignoreCase = true) == true)
         }
-        if (isSortNewestFirst) list.sortedByDescending { it.timestamp }
-        else list.sortedBy { it.timestamp }
+        if (isSortNewestFirst) list.sortedWith(compareByDescending<NotificationItem> { it.timestamp }.thenByDescending { it.id })
+        else list.sortedWith(compareBy<NotificationItem> { it.timestamp }.thenBy { it.id })
     }
 
     val filteredConversations = remember(conversations, appSearchQuery, importantOnly, isSortNewestFirst) {
@@ -1470,8 +1471,8 @@ private fun ChatThreadDetailView(
     val exportScope = rememberCoroutineScope()
     BackHandler(onBack = onBack)
 
-    var chatSearchQuery by remember { mutableStateOf("") }
-    var isSortNewestFirst by remember { mutableStateOf(false) } // Default false -> oldest first for natural chat reading!
+    var chatSearchQuery by rememberSaveable { mutableStateOf("") }
+    var isSortNewestFirst by rememberSaveable { mutableStateOf(false) } // Default false -> oldest first for natural chat reading!
     var isMultiSelectMode by remember { mutableStateOf(false) }
     val selectedIds = remember { mutableStateListOf<Long>() }
     var showDeleteChatDialog by remember { mutableStateOf(false) }
@@ -1487,8 +1488,8 @@ private fun ChatThreadDetailView(
             (it.sender?.contains(chatSearchQuery, ignoreCase = true) == true) ||
             it.title.contains(chatSearchQuery, ignoreCase = true)
         }
-        if (isSortNewestFirst) list.sortedByDescending { it.timestamp }
-        else list.sortedBy { it.timestamp }
+        if (isSortNewestFirst) list.sortedWith(compareByDescending<NotificationItem> { it.timestamp }.thenByDescending { it.id })
+        else list.sortedWith(compareBy<NotificationItem> { it.timestamp }.thenBy { it.id })
     }
 
     Column(

@@ -2,7 +2,6 @@ package io.github.aliomar139.nevermiss.domain.engine
 
 import android.app.Notification
 import android.content.Context
-import android.os.Build
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import io.github.aliomar139.nevermiss.data.local.dao.NotificationDao
@@ -73,7 +72,7 @@ class NotificationProcessor(
         val meaningfulTitle = title != null && !title.trim().equals(appName.trim(), ignoreCase = true)
         if (!meaningfulTitle && text == null && messages.isEmpty() && inboxLines.isEmpty()) return null
 
-        val shortcutId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) notification.shortcutId else null
+        val shortcutId = notification.shortcutId
         val instagram = sbn.packageName == INSTAGRAM_PACKAGE
         val conversationId = shortcutId ?: conversationTitle ?: when {
             messaging != null || isMessagingPackage(sbn.packageName) -> sender
@@ -103,7 +102,12 @@ class NotificationProcessor(
         )
     }
 
-    suspend fun processNotification(parsed: ParsedNotification, recordAfter: Long = 0): List<NotificationItem> {
+    /** @param alreadyShowing true when the notification was on screen before the recorder connected. */
+    suspend fun processNotification(
+        parsed: ParsedNotification,
+        recordAfter: Long = 0,
+        alreadyShowing: Boolean = false
+    ): List<NotificationItem> {
         if (parsed.postedAt < recordAfter) return emptyList()
         val (policy, retentionHours) = resolvePolicy(parsed.packageName, parsed.conversationId)
         if (policy == RecordingPolicy.IGNORE) return emptyList()
@@ -113,13 +117,18 @@ class NotificationProcessor(
             parsed.progress, parsed.progressMax, parsed.isIndeterminate, parsed.isOngoing
         )
         if (isProgress && !shouldRecordProgress) return emptyList()
+        val replaySince = parsed.postedAt - REPLAY_WINDOW_MS
+        if (isProgress && alreadyShowing &&
+            notificationDao.hasRecorded(parsed.notificationKey, NotificationType.PROGRESS.name, replaySince)
+        ) {
+            return emptyList()
+        }
 
         val type = when {
             isProgress -> NotificationType.PROGRESS
             parsed.conversationId != null || parsed.messages.isNotEmpty() || isMessagingPackage(parsed.packageName) ||
                 (parsed.packageName == INSTAGRAM_PACKAGE && instagramPreviewSender(parsed.text) != null) -> NotificationType.MESSAGING
-            parsed.packageName.startsWith("android") || parsed.packageName.startsWith("com.android") ||
-                parsed.packageName == "com.google.android.gms" -> NotificationType.SYSTEM
+            isSystemPackage(parsed.packageName) -> NotificationType.SYSTEM
             else -> NotificationType.STANDARD
         }
 
@@ -131,8 +140,7 @@ class NotificationProcessor(
         }
         val candidates = when {
             hasMessageDetails -> parsed.messages
-            parsed.inboxLines.isNotEmpty() -> deduplicationEngine
-                .extractNovelMessages(parsed.notificationKey, parsed.inboxLines)
+            parsed.inboxLines.isNotEmpty() -> newInboxLines(parsed, alreadyShowing, replaySince)
                 .map { Message(it, parsed.timestamp, parsed.sender, null) }
             else -> listOf(Message(parsed.text, parsed.timestamp, parsed.sender, null))
         }
@@ -187,6 +195,13 @@ class NotificationProcessor(
         return items.zip(ids).mapNotNull { (item, id) -> if (id == -1L) null else item.copy(id = id) }
     }
 
+    private suspend fun newInboxLines(parsed: ParsedNotification, alreadyShowing: Boolean, since: Long): List<String> {
+        val key = parsed.notificationKey
+        if (!alreadyShowing) return deduplicationEngine.extractNovelMessages(key, parsed.inboxLines)
+        val saved = notificationDao.getRecordedTexts(key, parsed.title, since)
+        return deduplicationEngine.extractUnsavedMessages(key, parsed.inboxLines, saved)
+    }
+
     fun onNotificationRemoved(sbn: StatusBarNotification) {
         progressTracker.onNotificationRemoved(sbn.packageName, sbn.key)
         deduplicationEngine.forgetSnapshot(sbn.key)
@@ -201,6 +216,9 @@ class NotificationProcessor(
         return preferencesRepository.defaultPolicyFlow.first() to preferencesRepository.defaultRetentionHoursFlow.first()
     }
 
+    private fun isSystemPackage(name: String): Boolean = name == "android" || name == "com.google.android.gms" ||
+        (name.startsWith("com.android.") && name != "com.android.chrome" && name != "com.android.vending")
+
     private fun isMessagingPackage(name: String): Boolean =
         name.contains("messaging") || name.contains("whatsapp") || name.contains("telegram") || name.contains("signal")
 
@@ -209,5 +227,9 @@ class NotificationProcessor(
         pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
     } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
         packageName.substringAfterLast('.').replaceFirstChar { it.uppercase() }
+    }
+
+    private companion object {
+        const val REPLAY_WINDOW_MS = 24 * 60 * 60 * 1000L
     }
 }

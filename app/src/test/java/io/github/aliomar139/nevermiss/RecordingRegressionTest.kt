@@ -90,6 +90,36 @@ class RecordingRegressionTest {
     }
 
     @Test
+    fun restartDoesNotSaveVisibleInboxLinesTwice() {
+        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        try {
+            fun newProcess() =
+                NotificationProcessor(context, db.notificationDao(), db.policyDao(), PreferencesRepository(context))
+            val now = System.currentTimeMillis()
+            fun inbox(postedAt: Long, vararg lines: String) = event(
+                Notification.Builder(context, "regression").setContentTitle("Inbox")
+                    .setStyle(Notification.InboxStyle().also { style -> lines.forEach(style::addLine) }).build(),
+                postedAt
+            )
+            suspend fun NotificationProcessor.record(event: StatusBarNotification, showing: Boolean = false) =
+                processNotification(requireNotNull(parseStatusBarNotification(event)), alreadyShowing = showing)
+                    .map { it.text }
+
+            runBlocking {
+                val before = newProcess()
+                assertEquals(listOf("One"), before.record(inbox(now, "One")))
+                assertEquals(listOf("Two"), before.record(inbox(now + 1_000, "One", "Two")))
+
+                val after = newProcess()
+                assertEquals(listOf("Three"), after.record(inbox(now + 9_000, "One", "Two", "Three"), showing = true))
+                assertEquals(listOf("One"), after.record(inbox(now + 10_000, "Two", "Three", "One")))
+            }
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
     fun structuredMessagesKeepIndividualSendersAndTimes() {
         val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         try {

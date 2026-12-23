@@ -34,6 +34,22 @@ class DeduplicationEngine {
         return lines
     }
 
+    /**
+     * Same as [extractNovelMessages], for a notification that was already showing when the recorder
+     * connected. The snapshot from before the restart is gone, so saved lines stand in for it.
+     */
+    @Synchronized
+    fun extractUnsavedMessages(key: String, lines: List<String>, saved: List<String>): List<String> {
+        if (key in snapshots) return extractNovelMessages(key, lines)
+        snapshots[key] = lines
+        val remaining = saved.groupingBy { it }.eachCount().toMutableMap()
+        return lines.filter { line ->
+            val count = remaining[line] ?: 0
+            if (count > 0) remaining[line] = count - 1
+            count == 0
+        }
+    }
+
     @Synchronized
     fun isRecentReplay(key: String, title: String, text: String, postedAt: Long): Boolean {
         val previous = recentAlerts[key] ?: return false
