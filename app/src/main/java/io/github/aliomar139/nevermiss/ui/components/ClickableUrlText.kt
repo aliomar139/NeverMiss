@@ -201,7 +201,7 @@ fun UrlActionChips(
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         Text(
-            text = if (urls.size == 1) "Detected Link:" else "Detected Links (${urls.size}):",
+            text = if (urls.size == 1) "Link" else "Links (${urls.size})",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
@@ -228,7 +228,7 @@ fun UrlActionChips(
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                            contentDescription = "Open Link",
+                            contentDescription = "Open link",
                             tint = BrandAccent,
                             modifier = Modifier.size(Spacing.lg)
                         )
@@ -236,7 +236,7 @@ fun UrlActionChips(
                     trailingIcon = {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
-                            contentDescription = "Copy Link",
+                            contentDescription = "Copy link",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(Spacing.md)
                         )

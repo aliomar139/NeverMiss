@@ -187,7 +187,7 @@ internal fun AppGroupCard(
                                     )
                                     Spacer(modifier = Modifier.width(Spacing.xs))
                                     Text(
-                                        text = "PINNED",
+                                        text = "Pinned",
                                         fontSize = MaterialTheme.typography.labelSmall.fontSize,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -211,7 +211,7 @@ internal fun AppGroupCard(
                 ) {
                     Icon(
                         imageVector = if (app.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
-                        contentDescription = if (app.isFavorite) "Unpin from Top" else "Pin to Top",
+                        contentDescription = if (app.isFavorite) "Unpin from top" else "Pin to top",
                         tint = if (app.isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         modifier = Modifier.size(Spacing.xl)
                     )
@@ -226,7 +226,7 @@ internal fun AppGroupCard(
                         onDismissRequest = { showMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text(if (app.isFavorite) "Unpin from Top" else "Pin to Top (Favorite)") },
+                            text = { Text(if (app.isFavorite) "Unpin from top" else "Pin to top") },
                             onClick = {
                                 showMenu = false
                                 onToggleFavorite()
@@ -240,7 +240,7 @@ internal fun AppGroupCard(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Edit App Policy") },
+                            text = { Text("Edit recording rule") },
                             onClick = {
                                 showMenu = false
                                 onEditPolicy()
@@ -248,7 +248,7 @@ internal fun AppGroupCard(
                             leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Clear App History", color = MaterialTheme.colorScheme.error) },
+                            text = { Text("Delete app history", color = MaterialTheme.colorScheme.error) },
                             onClick = {
                                 showMenu = false
                                 onClearHistory()
@@ -275,7 +275,7 @@ internal fun AppGroupCard(
                         )
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(
-                            text = "${app.count} Notifications",
+                            text = if (app.count == 1) "1 notification" else "${app.count} notifications",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -298,7 +298,7 @@ internal fun AppGroupCard(
                                 )
                                 Spacer(modifier = Modifier.width(Spacing.xs))
                                 Text(
-                                    text = "${app.chatCount} Chats Inside",
+                                    text = if (app.chatCount == 1) "1 chat" else "${app.chatCount} chats",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.tertiary
@@ -310,7 +310,7 @@ internal fun AppGroupCard(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "View App",
+                        text = "Open",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium
@@ -411,7 +411,7 @@ internal fun ConversationCard(
                         onDismissRequest = { showMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Open Full Chat") },
+                            text = { Text("Open chat") },
                             onClick = {
                                 showMenu = false
                                 onClick()
@@ -438,7 +438,7 @@ internal fun ConversationCard(
                             leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Clear Chat Messages", color = MaterialTheme.colorScheme.error) },
+                            text = { Text("Delete chat history", color = MaterialTheme.colorScheme.error) },
                             onClick = {
                                 showMenu = false
                                 onClearHistory()

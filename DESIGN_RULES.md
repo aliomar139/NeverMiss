@@ -9,6 +9,6 @@ Use Android system typography with compact metadata and larger section headings.
 - Color and status roles live in `ui/theme/Color.kt`. Font, spacing, and shape tokens live alongside it.
 - Use outlined navigation icons and filled icons for the selected destination. Keep Material touch targets and system bar insets.
 - Use solid fills and static brand geometry. Limit animation to state changes. Use real counts, record text, and recording status.
-- Keep the Android package, existing recording behavior, and stored history compatible with the previous build.
+- Keep existing recording behavior and stored history compatible with the previous release.
 
 Run `gradlew.bat :app:lintDebug :app:testDebugUnitTest :app:verifyRoborazziDebug` before handing off visual changes.

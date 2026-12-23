@@ -199,7 +199,7 @@ fun AppsScreen(
                             .testTag("apps_search_input"),
                         placeholder = {
                             Text(
-                                text = "Search recorded apps...",
+                                text = "Search apps",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -243,7 +243,7 @@ fun AppsScreen(
                                 Icon(Icons.Default.Apps, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(Spacing.lg))
                                 Spacer(modifier = Modifier.width(Spacing.sm))
                                 Text(
-                                    text = "${appGroups.size} Apps",
+                                    text = if (appGroups.size == 1) "1 app" else "${appGroups.size} apps",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -256,7 +256,7 @@ fun AppsScreen(
                             onClick = { filterOnlyFavorites = !filterOnlyFavorites },
                             label = {
                                 Text(
-                                    text = if (totalFavorites > 0) "★ Pinned ($totalFavorites)" else "★ Favorites",
+                                    text = if (totalFavorites > 0) "Pinned ($totalFavorites)" else "Pinned",
                                     fontSize = MaterialTheme.typography.labelMedium.fontSize,
                                     fontWeight = if (filterOnlyFavorites) FontWeight.Bold else FontWeight.Medium
                                 )
@@ -322,9 +322,9 @@ fun AppsScreen(
                             }
 
                             Text(
-                                text = if (searchQuery.isNotBlank()) "No matching apps found"
-                                else if (filterOnlyFavorites) "No pinned favorite apps yet"
-                                else "No Apps Recorded Yet",
+                                text = if (searchQuery.isNotBlank()) "No matching apps"
+                                else if (filterOnlyFavorites) "No pinned apps yet"
+                                else "No apps yet",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -332,9 +332,9 @@ fun AppsScreen(
                             )
 
                             Text(
-                                text = if (searchQuery.isNotBlank()) "Try searching for a different app name or clear the search query."
-                                else if (filterOnlyFavorites) "Star any app to pin it to the top of your list for quick access."
-                                else "Incoming notifications will automatically appear here grouped by app. Tap each app to view full notification history and active chat conversations.",
+                                text = if (searchQuery.isNotBlank()) "Try another name or clear the search."
+                                else if (filterOnlyFavorites) "Tap the star on an app to keep it at the top."
+                                else "Apps appear here after their first saved notification.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -380,7 +380,7 @@ fun AppsScreen(
             onSave = { policy, hours ->
                 viewModel.setAppPolicy(app.packageName, app.appName, policy, hours)
                 appPolicyDialogTarget = null
-                Toast.makeText(context, "Updated policy for ${app.appName}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Rule saved for ${app.appName}", Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -395,7 +395,7 @@ fun AppsScreen(
                     viewModel.setChatPolicy(conv.packageName, id, conv.sourceName ?: conv.conversationName, policy, hours)
                 }
                 chatPolicyDialogTarget = null
-                Toast.makeText(context, "Updated override for ${conv.conversationName}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Rule saved for ${conv.conversationName}", Toast.LENGTH_SHORT).show()
             }
         )
     }

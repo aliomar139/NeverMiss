@@ -123,13 +123,13 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(Spacing.md))
                         Column {
                             Text(
-                                text = "Appearance & Theme",
+                                text = "Theme",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Customize display theme (Default is Light)",
+                                text = "Choose how NeverMiss looks",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -218,13 +218,13 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(Spacing.md))
                         Column {
                             Text(
-                                text = "Default Recording Policy",
+                                text = "Default recording rule",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Applied to newly detected apps and chat threads",
+                                text = "Used for apps and chats without their own rule",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -263,9 +263,9 @@ fun SettingsScreen(
                                     )
                                     Text(
                                         text = when (policy) {
-                                            RecordingPolicy.PERMANENT -> "Store records permanently in Room database"
-                                            RecordingPolicy.TEMPORARY -> "Expire records after specified retention period"
-                                            RecordingPolicy.IGNORE -> "Ignore notifications unless explicitly configured"
+                                            RecordingPolicy.PERMANENT -> "Keep until you delete them"
+                                            RecordingPolicy.TEMPORARY -> "Delete automatically after a set time"
+                                            RecordingPolicy.IGNORE -> "Save only apps you set a rule for"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -278,7 +278,7 @@ fun SettingsScreen(
                     if (defaultPolicy == RecordingPolicy.TEMPORARY) {
                         Spacer(modifier = Modifier.height(Spacing.xs))
                         Text(
-                            "Default Temporary Retention Period:",
+                            "Keep for",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = MaterialTheme.typography.labelMedium.fontSize,
                             color = MaterialTheme.colorScheme.onSurface
@@ -288,10 +288,10 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
                             listOf(
-                                24L to "1 Day",
-                                72L to "3 Days",
-                                168L to "1 Week",
-                                720L to "1 Month"
+                                24L to "1 day",
+                                72L to "3 days",
+                                168L to "1 week",
+                                720L to "1 month"
                             ).forEach { (h, label) ->
                                 val isRetentionSelected = defaultRetentionHours == h
                                 OutlinedButton(
@@ -354,13 +354,13 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(Spacing.md))
                         Column {
                             Text(
-                                text = "Export Records (${archiveCount})",
+                                text = "Export history ($archiveCount)",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "100% on-device export. No internet or servers required.",
+                                text = "Creates a file on this phone that you can share",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -482,7 +482,7 @@ fun SettingsScreen(
                     ) {
                         Icon(Icons.Default.DeleteForever, contentDescription = null, modifier = Modifier.size(Spacing.lg), tint = MaterialTheme.colorScheme.error)
                         Spacer(modifier = Modifier.width(Spacing.sm))
-                        Text("Clear notification history", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                        Text("Delete all history", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -493,10 +493,10 @@ fun SettingsScreen(
     if (showClearAllDialog) {
         AlertDialog(
             onDismissRequest = { showClearAllDialog = false },
-            title = { Text("Clear All History?", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
+            title = { Text("Delete all history?", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Text(
-                    "This will permanently delete all recorded notifications from your local Room database. This action cannot be undone.",
+                    "This deletes every saved notification. You can't undo it.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
@@ -505,11 +505,11 @@ fun SettingsScreen(
                     onClick = {
                         viewModel.clearAllHistory()
                         showClearAllDialog = false
-                        Toast.makeText(context, "All history cleared", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "All history deleted", Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete Everything", color = MaterialTheme.colorScheme.onError)
+                    Text("Delete", color = MaterialTheme.colorScheme.onError)
                 }
             },
             dismissButton = {

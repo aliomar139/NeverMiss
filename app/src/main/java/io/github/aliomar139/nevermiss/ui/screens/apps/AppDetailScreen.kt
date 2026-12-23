@@ -191,7 +191,7 @@ internal fun AppDetailView(
                 ) {
                     Icon(
                         imageVector = if (isFav) Icons.Default.Star else Icons.Default.StarBorder,
-                        contentDescription = if (isFav) "Unpin from Top" else "Pin to Top",
+                        contentDescription = if (isFav) "Unpin from top" else "Pin to top",
                         tint = if (isFav) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -205,7 +205,7 @@ internal fun AppDetailView(
                         onDismissRequest = { showMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text(if (isFav) "Unpin from Top" else "Pin to Top (Favorite)") },
+                            text = { Text(if (isFav) "Unpin from top" else "Pin to top") },
                             onClick = {
                                 showMenu = false
                                 viewModel.setFavoriteApp(packageName, !isFav)
@@ -221,7 +221,7 @@ internal fun AppDetailView(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Edit Recording Policy") },
+                            text = { Text("Edit recording rule") },
                             onClick = {
                                 showMenu = false
                                 onEditPolicy()
@@ -229,7 +229,7 @@ internal fun AppDetailView(
                             leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Export Notifications (TXT)") },
+                            text = { Text("Export as TXT") },
                             onClick = {
                                 showMenu = false
                                 shareExport(context, exportScope, "text/plain", "${appName}_notifications.txt") { viewModel.getExportText(notifications) }
@@ -237,7 +237,7 @@ internal fun AppDetailView(
                             leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Export Notifications (CSV)") },
+                            text = { Text("Export as CSV") },
                             onClick = {
                                 showMenu = false
                                 shareExport(context, exportScope, "text/csv", "${appName}_notifications.csv") { viewModel.getExportCsv(notifications) }
@@ -245,7 +245,7 @@ internal fun AppDetailView(
                             leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Copy All Records Text") },
+                            text = { Text("Copy all") },
                             onClick = {
                                 showMenu = false
                                 val text = viewModel.getExportText(notifications)
@@ -254,7 +254,7 @@ internal fun AppDetailView(
                             leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Clear All Records for App", color = MaterialTheme.colorScheme.error) },
+                            text = { Text("Delete app history", color = MaterialTheme.colorScheme.error) },
                             onClick = {
                                 showMenu = false
                                 showDeleteAllDialog = true
@@ -299,7 +299,7 @@ internal fun AppDetailView(
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Total Notifications",
+                            text = "Notifications",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -323,7 +323,7 @@ internal fun AppDetailView(
                             color = MaterialTheme.colorScheme.tertiary
                         )
                         Text(
-                            text = "Chat Threads",
+                            text = "Chats",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -406,7 +406,7 @@ internal fun AppDetailView(
                             .weight(1f)
                             .testTag("app_detail_search_input"),
                         placeholder = {
-                            Text("Search in $appName...", fontSize = MaterialTheme.typography.labelMedium.fontSize, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Search in $appName", fontSize = MaterialTheme.typography.labelMedium.fontSize, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         },
                         leadingIcon = {
                             Icon(Icons.Default.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(Spacing.lg))
@@ -499,7 +499,7 @@ internal fun AppDetailView(
                                 Icon(Icons.Default.SelectAll, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(Spacing.lg))
                                 Spacer(modifier = Modifier.width(Spacing.xs))
                                 Text(
-                                    text = if (selectedIds.size == filteredNotifications.size) "Deselect All" else "Select All (${filteredNotifications.size})",
+                                    text = if (selectedIds.size == filteredNotifications.size) "Deselect all" else "Select all (${filteredNotifications.size})",
                                     fontSize = MaterialTheme.typography.labelMedium.fontSize,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -522,7 +522,7 @@ internal fun AppDetailView(
                                 },
                                 enabled = selectedIds.isNotEmpty()
                             ) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = "Copy Selected", tint = if (selectedIds.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                                Icon(Icons.Default.ContentCopy, contentDescription = "Copy selected", tint = if (selectedIds.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
                             }
 
                             IconButton(
@@ -534,7 +534,7 @@ internal fun AppDetailView(
                                 },
                                 enabled = selectedIds.isNotEmpty()
                             ) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete Selected", tint = if (selectedIds.isNotEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                                Icon(Icons.Default.Delete, contentDescription = "Delete selected", tint = if (selectedIds.isNotEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
                             }
                         }
                     }
@@ -546,7 +546,7 @@ internal fun AppDetailView(
         if (detailTab == 0) {
             // Notifications List
             if (filteredNotifications.isEmpty()) {
-                EmptyStateView(message = "No notifications found in $appName.")
+                EmptyStateView(message = "No notifications found in $appName")
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -593,9 +593,9 @@ internal fun AppDetailView(
             if (filteredConversations.isEmpty()) {
                 EmptyStateView(
                     message = when {
-                        conversations.isEmpty() -> "No chat threads recorded for $appName yet."
-                        appSearchQuery.isNotBlank() -> "No chats match your search."
-                        else -> "No important chats yet."
+                        conversations.isEmpty() -> "No chats from $appName yet"
+                        appSearchQuery.isNotBlank() -> "No chats match your search"
+                        else -> "No important chats yet"
                     }
                 )
             } else {
@@ -625,8 +625,8 @@ internal fun AppDetailView(
     if (showDeleteAllDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteAllDialog = false },
-            title = { Text("Clear All Records for $appName?", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
-            text = { Text("This will permanently delete all recorded notifications and chats for $appName. This action cannot be undone.", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            title = { Text("Delete history for $appName?", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
+            text = { Text("This deletes every saved notification and chat from $appName. You can't undo it.", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -637,7 +637,7 @@ internal fun AppDetailView(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete Everything", color = MaterialTheme.colorScheme.onError)
+                    Text("Delete", color = MaterialTheme.colorScheme.onError)
                 }
             },
             dismissButton = {
@@ -742,7 +742,7 @@ private fun AppNotificationDetailCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.OpenInFull,
-                            contentDescription = "View full dialog",
+                            contentDescription = "View full message",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(Spacing.lg)
                         )
@@ -762,7 +762,7 @@ private fun AppNotificationDetailCard(
                             onDismissRequest = { showCardMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("View in Full Window (Scrollable)") },
+                                text = { Text("View full message") },
                                 leadingIcon = {
                                     Icon(Icons.Default.OpenInFull, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(Spacing.lg))
                                 },
@@ -773,7 +773,7 @@ private fun AppNotificationDetailCard(
                             )
 
                             DropdownMenuItem(
-                                text = { Text("Copy Notification") },
+                                text = { Text("Copy") },
                                 leadingIcon = {
                                     Icon(Icons.Default.ContentCopy, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(Spacing.lg))
                                 },
@@ -824,7 +824,7 @@ private fun AppNotificationDetailCard(
                         modifier = Modifier.height(Spacing.xxl)
                     ) {
                         Text(
-                            text = "View full message (scrollable) →",
+                            text = "View full message",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary

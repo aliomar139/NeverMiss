@@ -49,7 +49,7 @@ fun shareExport(
                 clipData = ClipData.newRawUri(filename, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(intent, "Export Notifications"))
+            context.startActivity(Intent.createChooser(intent, "Export notifications"))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

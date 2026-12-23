@@ -50,12 +50,12 @@ internal fun AppPolicyEditDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text("Policy: ${app.appName}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text("Rule for ${app.appName}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 Text(
-                    text = "Configure how notifications from this app are recorded and retained:",
+                    text = "Choose how NeverMiss keeps notifications from this app.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -81,9 +81,9 @@ internal fun AppPolicyEditDialog(
                             Text(policy.title, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                             Text(
                                 text = when (policy) {
-                                    RecordingPolicy.PERMANENT -> "Keep indefinitely in Room database"
-                                    RecordingPolicy.TEMPORARY -> "Automatically clean up after set retention"
-                                    RecordingPolicy.IGNORE -> "Do not record notifications from this app"
+                                    RecordingPolicy.PERMANENT -> "Keep until you delete them"
+                                    RecordingPolicy.TEMPORARY -> "Delete automatically after a set time"
+                                    RecordingPolicy.IGNORE -> "Don't save notifications from this app"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -94,17 +94,17 @@ internal fun AppPolicyEditDialog(
 
                 if (selectedPolicy == RecordingPolicy.TEMPORARY) {
                     Spacer(modifier = Modifier.height(Spacing.sm))
-                    Text("Temporary Retention Duration:", fontWeight = FontWeight.SemiBold, fontSize = MaterialTheme.typography.labelMedium.fontSize, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Keep for", fontWeight = FontWeight.SemiBold, fontSize = MaterialTheme.typography.labelMedium.fontSize, color = MaterialTheme.colorScheme.onSurface)
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         listOf(
-                            24L to "1 Day",
-                            72L to "3 Days",
-                            168L to "1 Week",
-                            720L to "1 Month"
+                            24L to "1 day",
+                            72L to "3 days",
+                            168L to "1 week",
+                            720L to "1 month"
                         ).forEach { (h, label) ->
                             val isSelected = selectedHours == h
                             OutlinedButton(
@@ -137,7 +137,7 @@ internal fun AppPolicyEditDialog(
                 onClick = { onSave(selectedPolicy, selectedHours) },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Save Policy", color = MaterialTheme.colorScheme.onPrimary)
+                Text("Save", color = MaterialTheme.colorScheme.onPrimary)
             }
         },
         dismissButton = {
@@ -197,16 +197,16 @@ internal fun ChatPolicyEditDialog(
 
                 if (selectedPolicy == RecordingPolicy.TEMPORARY) {
                     Spacer(modifier = Modifier.height(Spacing.sm))
-                    Text("Retention Duration:", fontWeight = FontWeight.SemiBold, fontSize = MaterialTheme.typography.labelMedium.fontSize, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Keep for", fontWeight = FontWeight.SemiBold, fontSize = MaterialTheme.typography.labelMedium.fontSize, color = MaterialTheme.colorScheme.onSurface)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         listOf(
-                            24L to "1 Day",
-                            72L to "3 Days",
-                            168L to "1 Week",
-                            720L to "1 Month"
+                            24L to "1 day",
+                            72L to "3 days",
+                            168L to "1 week",
+                            720L to "1 month"
                         ).forEach { (h, label) ->
                             val isSelected = selectedHours == h
                             OutlinedButton(
@@ -239,7 +239,7 @@ internal fun ChatPolicyEditDialog(
                 onClick = { onSave(selectedPolicy, selectedHours) },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Save Override", color = MaterialTheme.colorScheme.onPrimary)
+                Text("Save", color = MaterialTheme.colorScheme.onPrimary)
             }
         },
         dismissButton = {

@@ -252,7 +252,7 @@ fun HealthScreen(
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                                 Text(
-                                    text = "Last Activity",
+                                    text = "Last saved",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = NeutralTextSecondary,
                                     fontSize = MaterialTheme.typography.labelSmall.fontSize
@@ -277,7 +277,7 @@ fun HealthScreen(
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                                 Text(
-                                    text = "Capture Gaps",
+                                    text = "Gaps",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = NeutralTextSecondary,
                                     fontSize = MaterialTheme.typography.labelSmall.fontSize
@@ -312,7 +312,7 @@ fun HealthScreen(
                             Icon(Icons.Default.Warning, contentDescription = null, tint = WarningAmber)
                             Spacer(modifier = Modifier.width(Spacing.sm))
                             Text(
-                                text = "Action Required to Ensure Capture Reliability",
+                                text = "Recording may be interrupted",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = OnWarningAmberContainer
@@ -333,7 +333,7 @@ fun HealthScreen(
                             ) {
                                 Icon(Icons.Default.NotificationsActive, contentDescription = null, modifier = Modifier.size(Spacing.lg))
                                 Spacer(modifier = Modifier.width(Spacing.sm))
-                                Text("Grant Notification Access")
+                                Text("Grant notification access")
                             }
                         }
 
@@ -350,7 +350,7 @@ fun HealthScreen(
                             ) {
                                 Icon(Icons.Default.BatteryChargingFull, contentDescription = null, modifier = Modifier.size(Spacing.lg))
                                 Spacer(modifier = Modifier.width(Spacing.sm))
-                                Text("Battery Settings", color = MaterialTheme.colorScheme.onPrimary)
+                                Text("Battery settings", color = MaterialTheme.colorScheme.onPrimary)
                             }
                         }
                     }
@@ -372,17 +372,15 @@ fun HealthScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Text(
-                        text = "Low Power & Privacy Architecture",
+                        text = "How recording works",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "• 100% On-Device Local Room SQLite Database\n" +
-                                "• 0% Cloud, 0 Analytics, 0 Background Polling\n" +
-                                "• Event-driven NotificationListenerService architecture\n" +
-                                "• Real-time deduplication with in-memory hashing\n" +
-                                "• Automatic progress/download single-event filtering",
+                        text = "NeverMiss saves each notification as Android delivers it. Nothing leaves this phone: " +
+                                "the app has no internet permission. If Android stops the recorder, the time it was " +
+                                "off is listed under recording gaps.",
                         style = MaterialTheme.typography.bodySmall,
                         color = NeutralTextSecondary,
                         lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
@@ -405,7 +403,7 @@ fun HealthScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     Text(
-                        text = "Verification & Maintenance",
+                        text = "Maintenance",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -445,7 +443,7 @@ fun HealthScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Capture Gap History (${allGaps.size})",
+                    text = "Recording gaps (${allGaps.size})",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
@@ -456,7 +454,7 @@ fun HealthScreen(
                         shape = MaterialTheme.shapes.small,
                         modifier = Modifier.testTag("clear_gaps_button")
                     ) {
-                        Text("Clear Gaps", fontSize = MaterialTheme.typography.labelSmall.fontSize, color = BrandAccent)
+                        Text("Clear gaps", fontSize = MaterialTheme.typography.labelSmall.fontSize, color = BrandAccent)
                     }
                 }
             }
@@ -517,7 +515,7 @@ private fun GapAuditCard(gap: CaptureGap) {
                     color = AlertRed
                 )
                 Text(
-                    text = "${gap.durationMs / 1000}s gap",
+                    text = formatDuration(gap.durationMs),
                     style = MaterialTheme.typography.labelSmall,
                     color = NeutralTextTertiary
                 )
@@ -540,7 +538,17 @@ private fun formatRelativeTime(timestamp: Long?): String {
     val mins = diff / 60000L
     if (mins < 60) return "$mins min ago"
     val hours = mins / 60
-    if (hours < 24) return "$hours hours ago"
+    if (hours < 24) return "$hours h ago"
     val days = hours / 24
-    return "$days days ago"
+    return "$days d ago"
+}
+
+internal fun formatDuration(durationMs: Long): String {
+    val seconds = durationMs / 1000
+    return when {
+        seconds < 60 -> "$seconds s"
+        seconds < 3600 -> "${seconds / 60} min"
+        seconds < 86_400 -> "${seconds / 3600} h ${seconds % 3600 / 60} min"
+        else -> "${seconds / 86_400} d ${seconds % 86_400 / 3600} h"
+    }
 }

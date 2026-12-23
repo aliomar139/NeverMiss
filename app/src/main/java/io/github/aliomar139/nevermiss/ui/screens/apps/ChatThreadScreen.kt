@@ -105,7 +105,7 @@ internal fun ChatThreadDetailView(
     var showDeleteChatDialog by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
 
-    val convName = conversation?.conversationName ?: notifications.firstOrNull()?.conversationName ?: "Chat Thread"
+    val convName = conversation?.conversationName ?: notifications.firstOrNull()?.conversationName ?: "Chat"
     val appName = conversation?.appName ?: notifications.firstOrNull()?.appName ?: "App"
 
     val filteredMessages = remember(notifications, chatSearchQuery, isSortNewestFirst) {
@@ -205,7 +205,7 @@ internal fun ChatThreadDetailView(
                             leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Export Chat (TXT)") },
+                            text = { Text("Export as TXT") },
                             onClick = {
                                 showMenu = false
                                 shareExport(context, exportScope, "text/plain", "${convName}_chat.txt") { viewModel.getExportText(notifications) }
@@ -213,7 +213,7 @@ internal fun ChatThreadDetailView(
                             leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Export Chat (CSV)") },
+                            text = { Text("Export as CSV") },
                             onClick = {
                                 showMenu = false
                                 shareExport(context, exportScope, "text/csv", "${convName}_chat.csv") { viewModel.getExportCsv(notifications) }
@@ -221,7 +221,7 @@ internal fun ChatThreadDetailView(
                             leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Export Chat (JSON)") },
+                            text = { Text("Export as JSON") },
                             onClick = {
                                 showMenu = false
                                 shareExport(context, exportScope, "application/json", "${convName}_chat.json") { viewModel.getExportJson(notifications) }
@@ -229,7 +229,7 @@ internal fun ChatThreadDetailView(
                             leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Copy Entire Conversation") },
+                            text = { Text("Copy conversation") },
                             onClick = {
                                 showMenu = false
                                 val text = viewModel.getExportText(notifications)
@@ -238,7 +238,7 @@ internal fun ChatThreadDetailView(
                             leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Clear All Messages in Chat", color = MaterialTheme.colorScheme.error) },
+                            text = { Text("Delete chat history", color = MaterialTheme.colorScheme.error) },
                             onClick = {
                                 showMenu = false
                                 showDeleteChatDialog = true
@@ -276,7 +276,7 @@ internal fun ChatThreadDetailView(
                             .weight(1f)
                             .testTag("chat_search_input"),
                         placeholder = {
-                            Text("Search messages...", fontSize = MaterialTheme.typography.labelMedium.fontSize, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Search messages", fontSize = MaterialTheme.typography.labelMedium.fontSize, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         },
                         leadingIcon = {
                             Icon(Icons.Default.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(Spacing.lg))
@@ -367,7 +367,7 @@ internal fun ChatThreadDetailView(
                                 Icon(Icons.Default.SelectAll, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(Spacing.lg))
                                 Spacer(modifier = Modifier.width(Spacing.xs))
                                 Text(
-                                    text = if (selectedIds.size == filteredMessages.size) "Deselect All" else "Select All (${filteredMessages.size})",
+                                    text = if (selectedIds.size == filteredMessages.size) "Deselect all" else "Select all (${filteredMessages.size})",
                                     fontSize = MaterialTheme.typography.labelMedium.fontSize,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -390,7 +390,7 @@ internal fun ChatThreadDetailView(
                                 },
                                 enabled = selectedIds.isNotEmpty()
                             ) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = "Copy Selected", tint = if (selectedIds.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                                Icon(Icons.Default.ContentCopy, contentDescription = "Copy selected", tint = if (selectedIds.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
                             }
 
                             IconButton(
@@ -402,7 +402,7 @@ internal fun ChatThreadDetailView(
                                 },
                                 enabled = selectedIds.isNotEmpty()
                             ) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete Selected", tint = if (selectedIds.isNotEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                                Icon(Icons.Default.Delete, contentDescription = "Delete selected", tint = if (selectedIds.isNotEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
                             }
                         }
                     }
@@ -412,7 +412,7 @@ internal fun ChatThreadDetailView(
 
         // Message Thread Stream (Chat Bubble Layout)
         if (filteredMessages.isEmpty()) {
-            EmptyStateView(message = "No messages found in this chat thread.")
+            EmptyStateView(message = "No messages found")
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -451,8 +451,8 @@ internal fun ChatThreadDetailView(
     if (showDeleteChatDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteChatDialog = false },
-            title = { Text("Clear Chat Messages?", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
-            text = { Text("This will permanently delete all recorded messages in the '$convName' conversation.", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            title = { Text("Delete chat history?", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
+            text = { Text("This deletes every saved message in $convName. You can't undo it.", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -460,12 +460,12 @@ internal fun ChatThreadDetailView(
                             viewModel.deleteNotifications(it.notificationIds)
                         }
                         showDeleteChatDialog = false
-                        Toast.makeText(context, "Cleared chat messages", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Chat history deleted", Toast.LENGTH_SHORT).show()
                         onBack()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete Chat", color = MaterialTheme.colorScheme.onError)
+                    Text("Delete", color = MaterialTheme.colorScheme.onError)
                 }
             },
             dismissButton = {
@@ -608,7 +608,7 @@ private fun ChatMessageBubble(
                             onDismissRequest = { showBubbleMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("View in Full Window (Scrollable)") },
+                                text = { Text("View full message") },
                                 leadingIcon = {
                                     Icon(Icons.Default.OpenInFull, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(Spacing.lg))
                                 },
@@ -619,7 +619,7 @@ private fun ChatMessageBubble(
                             )
 
                             DropdownMenuItem(
-                                text = { Text("Copy Text") },
+                                text = { Text("Copy") },
                                 leadingIcon = {
                                     Icon(Icons.Default.ContentCopy, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(Spacing.lg))
                                 },
@@ -641,7 +641,7 @@ private fun ChatMessageBubble(
                             )
 
                             DropdownMenuItem(
-                                text = { Text("Delete Message", color = MaterialTheme.colorScheme.error) },
+                                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
                                 leadingIcon = {
                                     Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(Spacing.lg))
                                 },
@@ -673,7 +673,7 @@ private fun ChatMessageBubble(
                     modifier = Modifier.height(Spacing.xxl)
                 ) {
                     Text(
-                        text = "View full message (scrollable) →",
+                        text = "View full message",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary

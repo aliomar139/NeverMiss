@@ -130,7 +130,7 @@ class NotificationRepository(private val database: AppDatabase) {
         policyDao.deleteChatPolicy(id)
     }
 
-    suspend fun recordGap(disconnectedAt: Long, reconnectedAt: Long, reason: String = "Service Disconnected") {
+    suspend fun recordGap(disconnectedAt: Long, reconnectedAt: Long, reason: String = "Recorder stopped") {
         val duration = (reconnectedAt - disconnectedAt).coerceAtLeast(0)
         captureGapDao.insertGap(
             CaptureGapEntity(
