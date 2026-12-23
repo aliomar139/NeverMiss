@@ -4,7 +4,6 @@ import io.github.aliomar139.nevermiss.ui.theme.Spacing
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ContentCopy
@@ -34,9 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withLink
+import androidx.core.net.toUri
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,63 +79,34 @@ fun openUrl(context: Context, url: String) {
         } else {
             url
         }
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)).apply {
+        val intent = Intent(Intent.ACTION_VIEW, targetUrl.toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(intent)
-    } catch (e: Exception) {
-        Toast.makeText(context, "Cannot open link: ${e.localizedMessage ?: "No web browser found"}", Toast.LENGTH_SHORT).show()
+    } catch (_: Exception) {
+        Toast.makeText(context, "No app can open this link", Toast.LENGTH_SHORT).show()
     }
 }
 
-/**
- * Builds an AnnotatedString that highlights URLs with BrandAccent and underline.
- */
-fun buildUrlAnnotatedString(
-    text: String,
-    textColor: Color,
-    linkColor: Color
-): AnnotatedString {
+/** Turns every URL in [text] into a link that opens in the browser. */
+fun buildUrlAnnotatedString(text: String, linkColor: Color, onOpen: (String) -> Unit): AnnotatedString {
     val matcher = URL_REGEX.matcher(text)
+    val styles = TextLinkStyles(
+        SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline, fontWeight = FontWeight.SemiBold)
+    )
     return buildAnnotatedString {
         var lastIndex = 0
         while (matcher.find()) {
-            val start = matcher.start()
-            val end = matcher.end()
-
-            // Append text before URL
-            if (start > lastIndex) {
-                append(text.substring(lastIndex, start))
-            }
-
-            var url = matcher.group()
-            val targetUrl = if (url.startsWith("www.", ignoreCase = true)) "https://$url" else url
-
-            // Append annotated URL
-            pushStringAnnotation(tag = "URL", annotation = targetUrl)
-            val spanStyle = SpanStyle(
-                color = linkColor,
-                textDecoration = TextDecoration.Underline,
-                fontWeight = FontWeight.SemiBold
-            )
-            val startIndex = length
-            append(url)
-            addStyle(spanStyle, startIndex, length)
-            pop()
-
-            lastIndex = end
+            append(text.substring(lastIndex, matcher.start()))
+            val shown = matcher.group()
+            val target = if (shown.startsWith("www.", ignoreCase = true)) "https://$shown" else shown
+            withLink(LinkAnnotation.Url(target, styles) { onOpen(target) }) { append(shown) }
+            lastIndex = matcher.end()
         }
-
-        // Append remaining text
-        if (lastIndex < text.length) {
-            append(text.substring(lastIndex))
-        }
+        append(text.substring(lastIndex))
     }
 }
 
-/**
- * Composable that displays text with interactive, clickable URLs.
- */
 @Composable
 fun ClickableUrlText(
     text: String,
@@ -142,45 +115,13 @@ fun ClickableUrlText(
     color: Color = MaterialTheme.colorScheme.onSurface,
     linkColor: Color = BrandAccent,
     maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Clip,
-    onUrlClick: ((String) -> Unit)? = null
+    overflow: TextOverflow = TextOverflow.Clip
 ) {
     val context = LocalContext.current
-    val annotatedString = remember(text, color, linkColor) {
-        buildUrlAnnotatedString(text, color, linkColor)
+    val linked = remember(text, linkColor) {
+        buildUrlAnnotatedString(text, linkColor) { openUrl(context, it) }
     }
-
-    val urls = remember(text) { extractUrls(text) }
-
-    if (urls.isEmpty()) {
-        // Simple fast path if no URLs exist
-        Text(
-            text = text,
-            modifier = modifier,
-            style = style,
-            color = color,
-            maxLines = maxLines,
-            overflow = overflow
-        )
-    } else {
-        ClickableText(
-            text = annotatedString,
-            modifier = modifier,
-            style = style.copy(color = color),
-            maxLines = maxLines,
-            overflow = overflow,
-            onClick = { offset ->
-                annotatedString.getStringAnnotations(tag = "URL", start = offset, end = offset)
-                    .firstOrNull()?.let { annotation ->
-                        if (onUrlClick != null) {
-                            onUrlClick(annotation.item)
-                        } else {
-                            openUrl(context, annotation.item)
-                        }
-                    }
-            }
-        )
-    }
+    Text(text = linked, modifier = modifier, style = style, color = color, maxLines = maxLines, overflow = overflow)
 }
 
 /**

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/images/icon.png" alt="" width="88" height="88">
+  <img src="docs/images/icon.svg" alt="" width="88" height="88">
   <h1>NeverMiss</h1>
   <p>A private notification history for Android that tells you when it missed something.</p>
 

@@ -55,11 +55,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -333,16 +331,10 @@ internal fun AppDetailView(
         }
 
         // Sub Tabs: Notifications & Chats
-        TabRow(
+        SecondaryTabRow(
             selectedTabIndex = detailTab,
             containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.primary,
-            indicator = { tabPositions ->
-                TabRowDefaults.SecondaryIndicator(
-                    modifier = Modifier.tabIndicatorOffset(tabPositions[detailTab]),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+            contentColor = MaterialTheme.colorScheme.primary
         ) {
             Tab(
                 selected = detailTab == 0,

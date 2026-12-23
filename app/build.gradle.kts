@@ -7,7 +7,7 @@ plugins {
 
 android {
   namespace = "io.github.aliomar139.nevermiss"
-  compileSdk { version = release(37) }
+  compileSdk { version = release(37) { minorApiLevel = 1 } }
 
   defaultConfig {
     applicationId = "io.github.aliomar139.nevermiss"
@@ -46,7 +46,13 @@ android {
     compose = true
     buildConfig = true
   }
-  testOptions { unitTests { isIncludeAndroidResources = true } }
+  testOptions {
+    unitTests {
+      isIncludeAndroidResources = true
+      // Screenshots show clock times, so every computer has to use the same zone and language.
+      all { it.jvmArgs("-Duser.timezone=UTC", "-Duser.language=en", "-Duser.country=US") }
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
