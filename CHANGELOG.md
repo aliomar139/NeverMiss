@@ -19,3 +19,4 @@ First public release.
 - Messages with the same time are shown in the right order.
 - Chrome and Play Store notifications are no longer labelled System.
 - The copy button next to a link now copies it instead of opening it.
+- Each group message is listed under its own sender when several arrive at once.

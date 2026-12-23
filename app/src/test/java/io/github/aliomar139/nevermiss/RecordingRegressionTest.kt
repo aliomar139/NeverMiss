@@ -187,6 +187,7 @@ class RecordingRegressionTest {
             runBlocking {
                 val recorded = processor.processNotification(parsed, now - 60)
                 assertEquals(listOf("Alice", "Bob", "Alice"), recorded.map { it.sender })
+                assertEquals(listOf("Group: Alice", "Group: Bob", "Group: Alice"), recorded.map { it.title })
                 assertEquals(listOf(now - 50, now - 40, now - 30), recorded.map { it.timestamp })
                 assertEquals(listOf("group-id"), recorded.map { it.conversationId }.distinct())
                 assertTrue(processor.processNotification(parsed.copy(postedAt = now + 1), now - 60).isEmpty())

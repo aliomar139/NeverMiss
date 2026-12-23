@@ -174,7 +174,7 @@ class NotificationProcessor(
                 appName = parsed.appName,
                 notificationKey = parsed.notificationKey,
                 timestamp = timestamp,
-                title = parsed.title,
+                title = if (hasMessageDetails) messageTitle(parsed, message) else parsed.title,
                 text = text,
                 sender = if (parsed.packageName == INSTAGRAM_PACKAGE && !hasMessageDetails) {
                     instagramPreviewSender(text) ?: message.sender
@@ -194,6 +194,13 @@ class NotificationProcessor(
         val ids = notificationDao.insertNotifications(items.map(NotificationEntity::fromDomain))
         if (isPlain) deduplicationEngine.rememberAlert(parsed.notificationKey, parsed.title, parsed.text, parsed.postedAt)
         return items.zip(ids).mapNotNull { (item, id) -> if (id == -1L) null else item.copy(id = id) }
+    }
+
+    /** Android's title names only the latest sender, so give each message in a group its own. */
+    private fun messageTitle(parsed: ParsedNotification, message: Message): String {
+        val chat = parsed.conversationName
+        val sender = message.sender
+        return if (chat == null || sender == null || sender == chat) parsed.title else "$chat: $sender"
     }
 
     private suspend fun newInboxLines(parsed: ParsedNotification, alreadyShowing: Boolean): List<String> {
