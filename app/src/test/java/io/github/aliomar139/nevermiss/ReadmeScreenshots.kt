@@ -101,7 +101,7 @@ class ReadmeScreenshots {
                     message(6, "Karim", "Can someone bring the charger?"),
                     message(9, "Nour", "Yes. I'll bring the slides"),
                     message(12, "Karim", "Are we still meeting at five?"),
-                    item(2, "demo.parcel", "Parcels", "Out for delivery", "Your parcel arrives today before 18:00"),
+                    item(2, "demo.parcel", "Parcels", "Out for delivery", "Your parcel arrives tomorrow"),
                     item(21, "demo.mail", "Mail", "Library", "Two books are due back on Friday"),
                     item(38, "demo.bank", "Bank", "Card payment", "12.40 at Corner Bakery"),
                     item(55, "demo.files", "Files", "Downloading notes.pdf", "Download started", NotificationType.PROGRESS)

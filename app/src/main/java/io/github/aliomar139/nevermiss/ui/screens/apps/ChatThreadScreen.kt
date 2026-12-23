@@ -1,6 +1,7 @@
 package io.github.aliomar139.nevermiss.ui.screens.apps
 
 import android.widget.Toast
+import io.github.aliomar139.nevermiss.ui.components.shortTime
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
@@ -80,9 +81,6 @@ import io.github.aliomar139.nevermiss.ui.components.ClickableUrlText
 import io.github.aliomar139.nevermiss.ui.components.NotificationDetailDialog
 import io.github.aliomar139.nevermiss.ui.components.shareExport
 import io.github.aliomar139.nevermiss.ui.theme.Spacing
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 // Full Chat Thread Screen (Allows viewing entire conversation messages chronologically)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -257,7 +255,6 @@ internal fun ChatThreadDetailView(
         // In-chat Search & Options Toolbar
         Surface(
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(Spacing.hairline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm)) {
@@ -491,8 +488,7 @@ private fun ChatMessageBubble(
     var showDetailDialog by remember { mutableStateOf(false) }
     var showBubbleMenu by remember { mutableStateOf(false) }
 
-    val timeFormat = SimpleDateFormat("MMM d, HH:mm:ss", Locale.getDefault())
-    val timeStr = timeFormat.format(Date(item.timestamp))
+    val timeStr = shortTime(item.timestamp, "MMM d, HH:mm:ss")
     val senderName = item.sender ?: item.title
     val isLongMessage = remember(item.text) { item.text.length > 90 || item.text.contains("\n") }
 

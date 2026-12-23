@@ -1,6 +1,7 @@
 package io.github.aliomar139.nevermiss.ui.screens.apps
 
 import androidx.compose.foundation.BorderStroke
+import io.github.aliomar139.nevermiss.ui.components.shortTime
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -53,9 +54,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.graphics.drawable.toBitmap
 import io.github.aliomar139.nevermiss.domain.model.RecordingPolicy
 import io.github.aliomar139.nevermiss.ui.theme.Spacing
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 data class AppGroupItem(
     val packageName: String,
@@ -338,8 +336,7 @@ internal fun ConversationCard(
     onClearHistory: () -> Unit
 ) {
     var showMenu by remember { mutableStateOf(false) }
-    val timeFormat = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
-    val timeStr = timeFormat.format(Date(item.latestTimestamp))
+    val timeStr = shortTime(item.latestTimestamp, "MMM d, HH:mm")
 
     Card(
         onClick = onClick,

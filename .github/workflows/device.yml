@@ -45,4 +45,4 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: ./scripts/device-check.sh app.apk
+          script: bash scripts/device-check.sh app.apk

@@ -44,6 +44,11 @@ if [ "$sdk" -ge 29 ]; then
   post "Device check" one "Saved by the recorder"
   wait_for "Saved by the recorder"
   echo "ok: notification is saved"
+  adb shell "cmd notification post -S inbox --line 'Mail one' -t Inbox mail x" >/dev/null; sleep 1
+  adb shell "cmd notification post -S inbox --line 'Mail one' --line 'Mail two' -t Inbox mail x" >/dev/null
+  wait_for "Mail two"
+  wait_for "3 saved"
+  echo "ok: inbox lines are saved once each"
 
   adb root >/dev/null; adb wait-for-device; sleep 2
   adb shell input keyevent HOME
@@ -51,6 +56,8 @@ if [ "$sdk" -ge 29 ]; then
   adb shell am start -n "$app/$app.MainActivity" >/dev/null
   wait_for "Recording on"
   sleep 3
+  wait_for "3 saved"
+  echo "ok: restarting saves nothing twice"
   tap "Status"
   wait_for "found"
   screen | grep -qF 'text="0 found"' && fail "killing the recorder left no gap"

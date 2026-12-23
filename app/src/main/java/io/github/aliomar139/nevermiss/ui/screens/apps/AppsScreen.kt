@@ -182,7 +182,6 @@ fun AppsScreen(
             // Header Search & Filter
             Surface(
                 color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(Spacing.hairline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxWidth()
             ) {

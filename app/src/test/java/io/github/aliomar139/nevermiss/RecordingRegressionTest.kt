@@ -96,23 +96,22 @@ class RecordingRegressionTest {
             fun newProcess() =
                 NotificationProcessor(context, db.notificationDao(), db.policyDao(), PreferencesRepository(context))
             val now = System.currentTimeMillis()
-            fun inbox(postedAt: Long, vararg lines: String) = event(
-                Notification.Builder(context, "regression").setContentTitle("Inbox")
-                    .setStyle(Notification.InboxStyle().also { style -> lines.forEach(style::addLine) }).build(),
-                postedAt
-            )
-            suspend fun NotificationProcessor.record(event: StatusBarNotification, showing: Boolean = false) =
-                processNotification(requireNotNull(parseStatusBarNotification(event)), alreadyShowing = showing)
-                    .map { it.text }
+            fun NotificationProcessor.inbox(postedAt: Long, vararg lines: String) = requireNotNull(
+                parseStatusBarNotification(
+                    event(Notification.Builder(context, "regression").setContentTitle("Inbox").build(), postedAt)
+                )
+            ).copy(inboxLines = lines.toList())
+            suspend fun NotificationProcessor.record(postedAt: Long, vararg lines: String, showing: Boolean = false) =
+                processNotification(inbox(postedAt, *lines), alreadyShowing = showing).map { it.text }
 
             runBlocking {
                 val before = newProcess()
-                assertEquals(listOf("One"), before.record(inbox(now, "One")))
-                assertEquals(listOf("Two"), before.record(inbox(now + 1_000, "One", "Two")))
+                assertEquals(listOf("One"), before.record(now, "One"))
+                assertEquals(listOf("Two"), before.record(now + 1_000, "One", "Two"))
 
                 val after = newProcess()
-                assertEquals(listOf("Three"), after.record(inbox(now + 9_000, "One", "Two", "Three"), showing = true))
-                assertEquals(listOf("One"), after.record(inbox(now + 10_000, "Two", "Three", "One")))
+                assertEquals(listOf("Three"), after.record(now + 9_000, "One", "Two", "Three", showing = true))
+                assertEquals(listOf("One"), after.record(now + 10_000, "Two", "Three", "One"))
             }
         } finally {
             db.close()
