@@ -8,7 +8,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 </div>
 
-<!-- screenshots -->
+| History | Chats | Gaps | Dark |
+| --- | --- | --- | --- |
+| <img src="docs/images/history-light.png" width="200" alt="History screen: recording is on, eight saved notifications in a list"> | <img src="docs/images/chat-light.png" width="200" alt="A group chat rebuilt from its notifications, with sender and time"> | <img src="docs/images/gaps-light.png" width="200" alt="Status screen listing two times the recorder was off"> | <img src="docs/images/history-dark.png" width="200" alt="History screen in the dark theme"> |
+
+<sub>Drawn by the app's own screenshot tests with made-up data.</sub>
 
 NeverMiss saves notifications as Android delivers them, so you can still read one after you swiped it away or the sender deleted the message. The history stays on your phone. The app has no internet permission.
 
