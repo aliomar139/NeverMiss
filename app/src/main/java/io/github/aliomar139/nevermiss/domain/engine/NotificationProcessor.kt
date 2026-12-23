@@ -151,7 +151,8 @@ class NotificationProcessor(
             val eventTime = if (hasMessageDetails) timestamp else parsed.postedAt
             if (eventTime < recordAfter) return@mapNotNull null
             val expiresAt = if (policy == RecordingPolicy.TEMPORARY) {
-                minOf(timestamp, now) + retentionHours * 3_600_000
+                // An alert can carry an old date, such as a late-synced email, so count from when it was posted.
+                minOf(eventTime, now) + retentionHours * 3_600_000
             } else {
                 null
             }

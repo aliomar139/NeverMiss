@@ -119,6 +119,27 @@ class RecordingRegressionTest {
     }
 
     @Test
+    fun alertWithAnOldDateIsStillSaved() {
+        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        try {
+            val processor = NotificationProcessor(context, db.notificationDao(), db.policyDao(), PreferencesRepository(context))
+            val now = System.currentTimeMillis()
+            val tenDaysAgo = now - 10 * 24 * 3_600_000L
+            val email = Notification.Builder(context, "regression").setWhen(tenDaysAgo)
+                .setContentTitle("Late email").setContentText("Synced today").build()
+
+            runBlocking {
+                val saved = processor.processNotification(requireNotNull(processor.parseStatusBarNotification(event(email, now))))
+                assertEquals(listOf("Synced today"), saved.map { it.text })
+                assertEquals(tenDaysAgo, saved.single().timestamp)
+                assertEquals(now + 168 * 3_600_000L, saved.single().expiresAt)
+            }
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
     fun structuredMessagesKeepIndividualSendersAndTimes() {
         val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         try {

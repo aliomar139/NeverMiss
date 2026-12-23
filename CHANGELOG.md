@@ -12,6 +12,7 @@ First public release.
 ### Fixed
 - A gap is now logged when Android kills the recorder. Before, Status could claim full coverage.
 - Notifications with several lines were saved twice after a restart.
+- Alerts that carry an old date, such as a late-synced email, are now saved. Before, they counted as already expired.
 - Rotating the phone no longer closes the open app or chat.
 - The setup screen no longer flashes at start-up.
 - The Status card stays usable at large text sizes.
