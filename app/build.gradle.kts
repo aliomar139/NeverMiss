@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "io.github.aliomar139.nevermiss"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.notifrecorder.qvbxlt"
+    applicationId = "io.github.aliomar139.nevermiss"
     minSdk = 24
     targetSdk = 36
     versionCode = 4
