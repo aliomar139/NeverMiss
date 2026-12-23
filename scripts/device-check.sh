@@ -25,7 +25,7 @@ post() { adb shell "cmd notification post -t '$1' '$2' '$3'" >/dev/null; }
 
 echo "Android API $sdk"
 timeout 180 adb install --no-streaming -r "$apk"
-adb logcat -c
+adb logcat -c || echo "Old log lines could not be cleared"
 adb shell am start -W -n "$app/$app.MainActivity" >/dev/null
 wait_for "Grant notification access"
 echo "ok: first start shows setup"
