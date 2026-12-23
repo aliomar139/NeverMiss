@@ -16,6 +16,14 @@
 
 NeverMiss saves notifications as Android delivers them, so you can still read one after you swiped it away or the sender deleted the message. The history stays on your phone. The app has no internet permission.
 
+<details>
+<summary>Watch it save two notifications and show a gap (12 seconds)</summary>
+<br>
+<img src="docs/images/demo.gif" width="340" alt="Two notifications arrive and are saved, the group chat opens, and the Status tab lists a 15 second recording gap">
+
+Recorded on an Android 15 emulator. The sender is called Shell because the test notifications come from Android's command line.
+</details>
+
 ## Install
 
 1. Download the APK from the [latest release](https://github.com/aliomar139/NeverMiss/releases/latest).
