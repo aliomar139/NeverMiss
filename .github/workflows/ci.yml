@@ -23,10 +23,10 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v6
       - name: Build, test and lint
-        run: ./gradlew --continue :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+        run: ./gradlew --continue :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest :app:lintDebug
       - name: Save reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -35,8 +35,8 @@ jobs:
           path: |
             app/build/reports
             app/build/test-results
-      - name: Save debug APK
+      - name: Save APKs
         uses: actions/upload-artifact@v7
         with:
-          name: debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: apks
+          path: app/build/outputs/apk/**/*.apk

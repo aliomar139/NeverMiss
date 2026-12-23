@@ -61,7 +61,7 @@ Kotlin, Jetpack Compose with Material 3, Room, DataStore and coroutines. [CONTRI
 
 ## Build
 
-You need JDK 17 or newer and the Android SDK.
+You need JDK 21 or newer and the Android SDK.
 
 ```bash
 git clone https://github.com/aliomar139/NeverMiss.git
