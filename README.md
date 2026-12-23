@@ -24,6 +24,8 @@ NeverMiss saves notifications as Android delivers them, so you can still read on
 
 Some phones stop background apps to save battery. If the Status tab shows gaps, turn off battery optimization for NeverMiss.
 
+NeverMiss is not registered with Google's [developer verification](https://developer.android.com/developer-verification/guides). Google plans to apply it to all apps on certified phones in 2027, so installing may take extra steps then.
+
 ## What it does
 
 - **Groups messages into chats** when an app sends conversation details with its notifications.
@@ -35,7 +37,7 @@ Some phones stop background apps to save battery. If the Status tab shows gaps, 
 ## Limits
 
 - It can only save what Android puts in a notification. Muted chats, hidden previews and messages read in the app don't appear.
-- It can't recover anything sent before you installed it, or while the recorder was off.
+- It can't recover anything sent before you installed it, or while the recorder was off. A notification still on screen when the recorder comes back is saved.
 - The history is not encrypted by the app and has no lock of its own. Anyone who can open your unlocked phone can read it.
 - Exported files leave the app's protection. Share them with care.
 

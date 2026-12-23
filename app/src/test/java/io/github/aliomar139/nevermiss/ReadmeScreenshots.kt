@@ -60,7 +60,6 @@ class ReadmeScreenshots {
         capture("history-light")
         rule.onNodeWithTag("nav_apps").performClick()
         waitForTag("app_item_demo.chat")
-        capture("apps-light")
         rule.onNodeWithTag("app_item_demo.chat").performClick()
         rule.onNodeWithText("Study group").performClick()
         waitForTag("chat_messages_list")

@@ -17,7 +17,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,6 +41,11 @@ class NotificationRecorderService : NotificationListenerService() {
         private const val ALIVE_WRITE_INTERVAL_MS = 60_000L
         private val _isServiceConnected = MutableStateFlow(false)
         val isServiceConnected: StateFlow<Boolean> = _isServiceConnected.asStateFlow()
+
+        /** True once the previous session has been read and this one is on disk. */
+        @Volatile
+        var isSessionMarked = false
+            private set
 
         fun isNotificationAccessGranted(context: Context): Boolean {
             val component = ComponentName(context, NotificationRecorderService::class.java)
@@ -81,11 +85,12 @@ class NotificationRecorderService : NotificationListenerService() {
         events.trySend {
             preferences.startCaptureIfNeeded(connectedAt)
             repository.cleanExpired()
-            val stoppedAt = preferences.lastSession().stoppedAt(connectedAt, lastProcessExit())
+            val stoppedAt = preferences.lastSession().stoppedAt(connectedAt, processExits())
             if (stoppedAt != null && connectedAt - stoppedAt >= MIN_GAP_MS) {
                 repository.recordGap(stoppedAt, connectedAt)
             }
             preferences.markListening(connectedAt)
+            isSessionMarked = true
             lastAliveWrite = connectedAt
             for (notification in active.sortedBy { it.postTime }) capture(notification, alreadyShowing = true)
         }
@@ -94,8 +99,9 @@ class NotificationRecorderService : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         _isServiceConnected.value = false
+        isSessionMarked = false
         val disconnectedAt = System.currentTimeMillis()
-        events.trySend { preferences.setLastDisconnectTimestamp(disconnectedAt) }
+        events.trySend { preferences.markDisconnected(disconnectedAt) }
         if (isNotificationAccessGranted(this)) {
             requestRebind(ComponentName(this, NotificationRecorderService::class.java))
         }
@@ -109,13 +115,13 @@ class NotificationRecorderService : NotificationListenerService() {
         if (sbn != null) events.trySend { processor.onNotificationRemoved(sbn) }
     }
 
-    /** Android 11+ keeps the time of the last process death, including kills that skip onDestroy. */
-    private fun lastProcessExit(): Long? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+    /** Android 11+ keeps the times of recent process deaths, including kills that skip onDestroy. */
+    private fun processExits(): List<Long> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return emptyList()
         return runCatching {
             getSystemService(ActivityManager::class.java)
-                ?.getHistoricalProcessExitReasons(null, 0, 1)?.firstOrNull()?.timestamp
-        }.getOrNull()
+                ?.getHistoricalProcessExitReasons(null, 0, 0)?.map { it.timestamp }
+        }.getOrNull().orEmpty()
     }
 
     private suspend fun noteAlive() {
@@ -135,9 +141,9 @@ class NotificationRecorderService : NotificationListenerService() {
     }
 
     override fun onDestroy() {
-        _isServiceConnected.value = false
-        serviceScope.cancel()
-        events.cancel()
+        // The framework reports the disconnect from its own onDestroy. Closing the queue instead of
+        // cancelling it lets that time, and anything still waiting, reach the disk.
         super.onDestroy()
+        events.close()
     }
 }

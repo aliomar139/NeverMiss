@@ -24,7 +24,7 @@ class ExpiredHistoryJob : JobService() {
         cleanup = CoroutineScope(Dispatchers.Main.immediate).launch(Dispatchers.IO) {
             val retry = try {
                 val now = System.currentTimeMillis()
-                if (NotificationRecorderService.isServiceConnected.value) {
+                if (NotificationRecorderService.isSessionMarked) {
                     PreferencesRepository(applicationContext).markAlive(now)
                 }
                 AppDatabase.getInstance(applicationContext).notificationDao().deleteExpired(now)

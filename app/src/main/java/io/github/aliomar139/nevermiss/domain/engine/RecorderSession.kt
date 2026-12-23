@@ -10,13 +10,14 @@ data class RecorderSession(
      * Finds when recording stopped before [connectedAt], or null if nothing was being recorded.
      *
      * Android reports a normal disconnect, but a killed process gets no callback. In that case
-     * [processExitedAt] is used when it falls inside the session, then the last sign of life.
+     * the first of [processExits] inside the session is used, then the last sign of life. Later exits
+     * don't count: the process can start again for the app's screen or a cleanup without recording.
      */
-    fun stoppedAt(connectedAt: Long, processExitedAt: Long?): Long? {
+    fun stoppedAt(connectedAt: Long, processExits: List<Long>): Long? {
         disconnectedAt?.let { return it.takeIf { stopped -> stopped <= connectedAt } }
         val since = listeningSince ?: return null
         if (since > connectedAt) return null
-        processExitedAt?.takeIf { it in since..connectedAt }?.let { return it }
+        processExits.filter { it in since..connectedAt }.minOrNull()?.let { return it }
         return (lastAlive ?: since).coerceIn(since, connectedAt)
     }
 }

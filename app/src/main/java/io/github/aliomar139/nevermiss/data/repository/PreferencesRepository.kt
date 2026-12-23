@@ -84,10 +84,6 @@ class PreferencesRepository(private val context: Context) {
         preferences[KEY_SETUP_COMPLETED] ?: false
     }
 
-    val lastDisconnectTimestampFlow: Flow<Long?> = dataStore.data.map { preferences ->
-        preferences[KEY_LAST_DISCONNECT_TIMESTAMP]
-    }
-
     val recordAfterFlow: Flow<Long?> = dataStore.data.map { preferences ->
         preferences[KEY_RECORD_AFTER]
     }
@@ -110,12 +106,11 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
-    suspend fun setLastDisconnectTimestamp(timestamp: Long?) {
+    /** Ignored when a newer listening session has already started. */
+    suspend fun markDisconnected(timestamp: Long) {
         dataStore.edit { preferences ->
-            if (timestamp != null) {
+            if (timestamp >= (preferences[KEY_LISTENING_SINCE] ?: 0)) {
                 preferences[KEY_LAST_DISCONNECT_TIMESTAMP] = timestamp
-            } else {
-                preferences.remove(KEY_LAST_DISCONNECT_TIMESTAMP)
             }
         }
     }

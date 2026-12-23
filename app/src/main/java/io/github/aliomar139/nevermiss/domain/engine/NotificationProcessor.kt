@@ -117,9 +117,9 @@ class NotificationProcessor(
             parsed.progress, parsed.progressMax, parsed.isIndeterminate, parsed.isOngoing
         )
         if (isProgress && !shouldRecordProgress) return emptyList()
-        val replaySince = parsed.postedAt - REPLAY_WINDOW_MS
-        if (isProgress && alreadyShowing &&
-            notificationDao.hasRecorded(parsed.notificationKey, NotificationType.PROGRESS.name, replaySince)
+        if (isProgress && alreadyShowing && notificationDao.hasRecorded(
+                parsed.notificationKey, NotificationType.PROGRESS.name, parsed.title, parsed.postedAt - REPLAY_WINDOW_MS
+            )
         ) {
             return emptyList()
         }
@@ -140,7 +140,7 @@ class NotificationProcessor(
         }
         val candidates = when {
             hasMessageDetails -> parsed.messages
-            parsed.inboxLines.isNotEmpty() -> newInboxLines(parsed, alreadyShowing, replaySince)
+            parsed.inboxLines.isNotEmpty() -> newInboxLines(parsed, alreadyShowing)
                 .map { Message(it, parsed.timestamp, parsed.sender, null) }
             else -> listOf(Message(parsed.text, parsed.timestamp, parsed.sender, null))
         }
@@ -196,10 +196,11 @@ class NotificationProcessor(
         return items.zip(ids).mapNotNull { (item, id) -> if (id == -1L) null else item.copy(id = id) }
     }
 
-    private suspend fun newInboxLines(parsed: ParsedNotification, alreadyShowing: Boolean, since: Long): List<String> {
+    private suspend fun newInboxLines(parsed: ParsedNotification, alreadyShowing: Boolean): List<String> {
         val key = parsed.notificationKey
         if (!alreadyShowing) return deduplicationEngine.extractNovelMessages(key, parsed.inboxLines)
-        val saved = notificationDao.getRecordedTexts(key, parsed.title, since)
+        // Titles such as "3 new messages" change with every update, so match on the lines alone.
+        val saved = notificationDao.getLastRecordedTexts(key, parsed.inboxLines.size)
         return deduplicationEngine.extractUnsavedMessages(key, parsed.inboxLines, saved)
     }
 

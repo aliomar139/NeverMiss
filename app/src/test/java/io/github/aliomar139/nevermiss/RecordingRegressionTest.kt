@@ -98,7 +98,7 @@ class RecordingRegressionTest {
             val now = System.currentTimeMillis()
             fun NotificationProcessor.inbox(postedAt: Long, vararg lines: String) = requireNotNull(
                 parseStatusBarNotification(
-                    event(Notification.Builder(context, "regression").setContentTitle("Inbox").build(), postedAt)
+                    event(Notification.Builder(context, "regression").setContentTitle("${lines.size} new messages").build(), postedAt)
                 )
             ).copy(inboxLines = lines.toList())
             suspend fun NotificationProcessor.record(postedAt: Long, vararg lines: String, showing: Boolean = false) =
@@ -112,6 +112,31 @@ class RecordingRegressionTest {
                 val after = newProcess()
                 assertEquals(listOf("Three"), after.record(now + 9_000, "One", "Two", "Three", showing = true))
                 assertEquals(listOf("One"), after.record(now + 10_000, "Two", "Three", "One"))
+            }
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun restartSavesANewDownloadButNotTheOneAlreadySaved() {
+        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        try {
+            fun newProcess() =
+                NotificationProcessor(context, db.notificationDao(), db.policyDao(), PreferencesRepository(context))
+            val now = System.currentTimeMillis()
+            suspend fun NotificationProcessor.download(file: String, percent: Int, showing: Boolean = false) =
+                processNotification(
+                    requireNotNull(parseStatusBarNotification(event(
+                        Notification.Builder(context, "regression").setWhen(now).setContentTitle(file)
+                            .setContentText("Downloading").setProgress(100, percent, false).build(), now
+                    ))), alreadyShowing = showing
+                ).map { it.title }
+
+            runBlocking {
+                assertEquals(listOf("a.zip"), newProcess().download("a.zip", 10))
+                assertTrue(newProcess().download("a.zip", 60, showing = true).isEmpty())
+                assertEquals(listOf("b.zip"), newProcess().download("b.zip", 5, showing = true))
             }
         } finally {
             db.close()
